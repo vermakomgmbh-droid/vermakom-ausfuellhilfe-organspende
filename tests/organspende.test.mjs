@@ -222,7 +222,7 @@ test('Externe Links: nur die freigegebenen Adressen, neuer Tab, kein Referrer', 
   const html = readFileSync('site/index.html', 'utf8');
   const links = [...html.matchAll(/<a\s[^>]*href="(https?:[^"]+)"[^>]*>/g)];
   assert.deepEqual(links.map((l) => l[1]).sort(), [
-    'https://go.vermakom.de/widget/booking/EIBV1Pv0vah21Qxnn6Yn', 'https://lp.vermakom.de/ratgeber',
+    'https://go.vermakom.de/widget/booking/EIBV1Pv0vah21Qxnn6Yn?quelle=ausfuellhilfe', 'https://lp.vermakom.de/ratgeber',
     'https://vermakom.de/datenschutz', 'https://vermakom.de/impressum',
   ]);
   for (const [tag] of links) {
@@ -230,7 +230,9 @@ test('Externe Links: nur die freigegebenen Adressen, neuer Tab, kein Referrer', 
     assert.match(tag, /rel="noopener noreferrer"/, tag);
   }
   assert.doesNotMatch(html, /PLATZHALTER/);
-  assert.doesNotMatch(html, /href="https?:[^"]*\?/, 'keine Parameter (Daten) in Link-URLs');
+  // Einzige erlaubte Ausnahme: fester Kanal-Parameter ohne Personendaten am Erstgespräch-Link.
+  const ohneQuelle = html.replace('?quelle=ausfuellhilfe"', '"');
+  assert.doesNotMatch(ohneQuelle, /href="https?:[^"]*\?/, 'keine Parameter (Daten) in Link-URLs');
 });
 
 test('Formularfelder haben keine name-Attribute mit Personendaten (nichts landet je in einer URL)', () => {
